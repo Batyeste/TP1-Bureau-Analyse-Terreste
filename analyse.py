@@ -112,3 +112,24 @@ count_q_lat = sum(v for k, v in errors['latitude'].items() if 'q' in k.lower())
 print(f"1. '24:00' (datetime) : {count_2400} erreurs -> Source: Témoin (qui saisit minuit comme 24h)")
 print(f"2. Backtick '`' (duration_seconds) : {count_backtick} erreurs -> Source: Service de transmission (bug technique d'échappement)")
 print(f"3. Lettre 'q' (latitude) : {count_q_lat} erreurs -> Source: Service de transmission (bug d'OCR ou géocodage)")
+
+print("\n" + "="*30)
+print("Résultat phase 3 : tri des canulars")
+print("="*30)
+
+# recherche de mots-clés de canular dans les témoignages
+mots_canulars = ['hoax', 'fake', 'joke', 'prank', 'reflection', 'lol', 'parody', 'satire', 'spoof', 'troll', 'unbelievable', 'ridiculous', 'nonsense', 'fictitious', 'fabricated', 'false report']
+nb_canulars = 0
+total_valides = len(donnees_propres)
+
+# L'index 7 = colonne "comments"
+for row in donnees_propres:
+    comment = row[7].lower() 
+    if any(mot in comment for mot in mots_canulars):
+        nb_canulars += 1
+
+proportion = (nb_canulars / total_valides) * 100 if total_valides > 0 else 0
+
+
+print(f"Nombre de canulars détectés : {nb_canulars}")
+print(f"Proportion sur les lignes valides : {proportion:.2f}%")

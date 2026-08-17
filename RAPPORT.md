@@ -21,3 +21,13 @@ Liste des 4 anomalies différentes
 
 #### Ce que je pense : 
 Les erreurs présente sont "normal", soit humaine ou soit d'une erreur d'automatisation
+
+# Phase 3 
+#### Les résultats : 
+Le commentaire contient l'un des mots ['hoax', 'fake', 'joke', 'prank', 'reflection', 'lol', 'parody', 'satire', 'spoof', 'troll', 'unbelievable', 'ridiculous', 'nonsense', 'fictitious', 'fabricated','false report']
+
+Pour le rapport, le nombre de canulars détectés en fonction de la biblitohèque précédente est de 1061 lignes ce qui réprésente une proportion de 1.20% sur les lignes valides
+
+#### Ce que je pense : 
+
+Heureusement que nous OVNI existant pour bien éviter de rendre des bêtises pareil aux Conseils 👀
