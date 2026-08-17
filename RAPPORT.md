@@ -41,3 +41,26 @@ Sur 100 relevés que le système signale, ceux qui en sont vraiment: 1
 #### Ce que je pense : 
 Donc que 23 canulars  et un vrai canulars sur 100, c'est petit en % donnc pas mal je dirais
 
+# Phase 5 
+
+Si un modèle de la Phase 4 avait utilisé toutes les colonnes disponibles (notamment le texte), ses scores auraient été différents. Mais c'est une illusion due à *data leakage*
+
+Voici l'analyse des colonnes utilisées si l'on prend l'ensemble des données d'un signalement :
+
+| La colonne | Qui écrit cette information | À quel moment | Est-ce que cette personne savait déjà s'il s'agissait d'un canular |
+| :--- | :--- | :--- | :--- |
+| `comments` | Le témoin **ET** l'employé du Bureau | Le soir même (témoin) puis des semaines plus tard (employé) | **OUI.** L'employé qui traite le dossier ajoute souvent une note comme "*(NUFORC Note: Hoax)*" à la fin du texte. |
+| `date_posted` | L'employé du Bureau | Lors de la publication sur le site | **OUI.** Il a déjà instruit et clôturé le dossier. |
+| `duration_seconds` | Le capteur / Algorithme d'extraction | Au moment de l'ingestion | NON. |
+| `latitude` / `longitude` | Le service de géocodage | À la réception des données | NON. |
+
+Puisque les colonnes `comments` et `date_posted` contiennent des informations écrites après l'enquête par quelqu'un qui connaît déjà la réponse, elles répondent "OUI" à la 4ème question
+
+**Comparaison des résultats (Avant / Après retrait des colonnes de triche) :**
+- **Avant (Modèle avec fuite)** : Attrapés sur 100 : **100** | Vrais sur 100 : **100**
+- **Après (Modèle corrigé)** : Attrapés sur 100 : **23** | Vrais sur 100 : **1**
+
+**Explication de l'écart :**
+Le premier chiffre n'avait pas le droit d'exister car le modèle lisait  les notes de l'employé du Bureau intégrées dans le texte, qui contenaient déjà la réponse de l'enquête ("hoax", "fake" etc). Le système ne prédisait rien, il trichait en lisant la conclusion humaine à l'avance 
+Malinx noon ?
+
