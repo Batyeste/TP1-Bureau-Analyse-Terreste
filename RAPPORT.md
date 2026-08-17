@@ -31,3 +31,13 @@ Pour le rapport, le nombre de canulars détectés en fonction de la biblitohèqu
 #### Ce que je pense : 
 
 Heureusement que nous OVNI existant pour bien éviter de rendre des bêtises pareil aux Conseils 👀
+
+# Phase 4 
+#### Les résultats : 
+
+Sur 100 canulars réellement présents, le système en attrape 23
+Sur 100 relevés que le système signale, ceux qui en sont vraiment: 1
+
+#### Ce que je pense : 
+Donc que 23 canulars  et un vrai canulars sur 100, c'est petit en % donnc pas mal je dirais
+

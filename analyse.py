@@ -133,3 +133,51 @@ proportion = (nb_canulars / total_valides) * 100 if total_valides > 0 else 0
 
 print(f"Nombre de canulars détectés : {nb_canulars}")
 print(f"Proportion sur les lignes valides : {proportion:.2f}%")
+
+
+print("\n" + "="*30)
+print("Résultats phase 4 : Le premier verdict")
+print("="*30)
+
+try:
+    from sklearn.model_selection import train_test_split
+    from sklearn.ensemble import RandomForestClassifier
+    from sklearn.metrics import precision_score, recall_score
+    import numpy as np
+
+    X = []
+    y = []
+
+    for row in donnees_propres:
+        # crée dans ^hase 3
+        comment = str(row[7]).lower()
+        is_hoax = 1 if any(mot in comment for mot in mots_canulars) else 0
+        
+        # remplace les 'none' par 0
+        dur = float(row[5]) if row[5] is not None else 0.0
+        lat = float(row[9]) if row[9] is not None else 0.0
+        lon = float(row[10]) if row[10] is not None else 0.0
+        
+        X.append([dur, lat, lon])
+        y.append(is_hoax)
+
+    # split Train / Test 
+    # garde 20% des données  piur modèles honnêtes
+    X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.2, random_state=42)
+
+    # entrainement
+    modele = RandomForestClassifier(class_weight='balanced', max_depth=5, random_state=42)
+    modele.fit(X_train, y_train)
+
+    # prédiction et évaluations
+    y_pred = modele.predict(X_test)
+
+    # calcul sur 100
+    rappel = recall_score(y_test, y_pred, zero_division=0) * 100
+    precision = precision_score(y_test, y_pred, zero_division=0) * 100
+
+    print(f"Sur 100 canulars réellement présents, le système en attrape : {int(rappel)}")
+    print(f"Sur 100 relevés que le système signale, ceux qui en sont vraiment : {int(precision)}")
+
+except ImportError:
+    print("problème, pip install scikit-learn")
