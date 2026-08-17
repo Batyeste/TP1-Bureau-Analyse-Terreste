@@ -181,3 +181,20 @@ try:
 
 except ImportError:
     print("problème, pip install scikit-learn")
+
+print("\n" + "="*30)
+print("Résultats phase 6 : Le modèle le plus bête")
+print("="*30)
+
+from sklearn.metrics import accuracy_score
+
+# Le système du stagiaire : il prédit toujours 0 
+y_pred_stagiaire = [0] * len(y_test)
+
+# Taux de bonnes réponses 
+accuracy_stagiaire = accuracy_score(y_test, y_pred_stagiaire) * 100
+accuracy_modele = accuracy_score(y_test, y_pred) * 100
+
+print(f"Taux de bonnes réponses du stagiaire : {accuracy_stagiaire:.2f}%")
+print(f"Taux de bonnes réponses de notre vrai modèle : {accuracy_modele:.2f}%")
+print(f"Rappel (canulars attrapés) du stagiaire : 0 (il n'en cherche aucun)")

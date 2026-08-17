@@ -43,6 +43,8 @@ Donc que 23 canulars  et un vrai canulars sur 100, c'est petit en % donnc pas ma
 
 # Phase 5 
 
+#### Les résultats : 
+
 Si un modèle de la Phase 4 avait utilisé toutes les colonnes disponibles (notamment le texte), ses scores auraient été différents. Mais c'est une illusion due à *data leakage*
 
 Voici l'analyse des colonnes utilisées si l'on prend l'ensemble des données d'un signalement :
@@ -56,6 +58,8 @@ Voici l'analyse des colonnes utilisées si l'on prend l'ensemble des données d'
 
 Puisque les colonnes `comments` et `date_posted` contiennent des informations écrites après l'enquête par quelqu'un qui connaît déjà la réponse, elles répondent "OUI" à la 4ème question
 
+#### Ce que je pense : 
+
 **Comparaison des résultats (Avant / Après retrait des colonnes de triche) :**
 - **Avant (Modèle avec fuite)** : Attrapés sur 100 : **100** | Vrais sur 100 : **100**
 - **Après (Modèle corrigé)** : Attrapés sur 100 : **23** | Vrais sur 100 : **1**
@@ -64,3 +68,17 @@ Puisque les colonnes `comments` et `date_posted` contiennent des informations é
 Le premier chiffre n'avait pas le droit d'exister car le modèle lisait  les notes de l'employé du Bureau intégrées dans le texte, qui contenaient déjà la réponse de l'enquête ("hoax", "fake" etc). Le système ne prédisait rien, il trichait en lisant la conclusion humaine à l'avance 
 Malinx noon ?
 
+
+# Phase 6 
+#### Les résultats : 
+
+**Comparaison des taux de bonnes réponses (Accuracy) :**
+- Score du système du stagiaire : **98.86%%**
+- Score de notre vrai modèle : **~85.43%** *(varie selon l'entraînement)*
+
+Le score du stagiaire est propre mais ne prouve rien puisque les canulars représentent que 1.20% des signalements. Répondre "non" assure près de 99% de bonnes réponses (probabilité)
+
+#### Ce que je pense : 
+
+Mon travail a été fait avec joie et bonne humeur. Le modèle du stagiaire à un rappel de 0% ce qui ne résout pas le problèmedu Bureau puisqu'il laisse passer les canulars.. Alors que le miens mérite plus car à un taux de rappel supérieur à 0 montrant que ça traque la cible demandée
+Ca à un taux global de bonnes réponse plus faible mais fait le boulot !
