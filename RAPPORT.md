@@ -100,3 +100,24 @@ Les 19 témoins de l'événement se réprésent de cette manière :
 
 #### Ce que je pense : 
 La triche est (théroiquement) à cze jour impossible, sauf s'il y'a anguille sous roche mais ce n'est pas le cas !
+
+# Phase 8
+#### Les résultats : 
+J'ai utilisé la date de soumission du dossier au Bureau (`date_posted`) plutôt que la date de l'observation (`datetime`). Et voici les relevés réalisés:
+- La date de coupure : 13/05/2012
+- La relevé pour apprendre (Passé) : 70943 
+- La relevé pour tester (Futur) : 17736
+
+Concernant les canulars, voilà les données : 
+- Proportion dans l'Apprentissage (avant mai 2012) : **1.24%**
+- Proportion dans le Test (après mai 2012) : **1.01%**
+
+
+#### Ce que je pense : 
+Les deux proportions ne sont pas égales. Le taux de canulars identifiés a baissé après 2012. ça indique un changement dans la nature des données peut être dû à une évolution des comportements sur Internet ou à la mise en place d'un filtre de modération sur la plateforme à partir des années 2010.
+
+le score de détection  dis que 
+- Sur 100 canulars réellement présents, le système en attrape : 31
+- Sur 100 relevés que le système signale, ceux qui en sont vraiment : 1
+
+Décidément c'est pas mal

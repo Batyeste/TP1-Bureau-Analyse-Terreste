@@ -306,3 +306,58 @@ for i, gid in enumerate(group_ids):
         if cpt >= 4:
             print("   ... (suite des témoins masquée pour l'affichage)")
             break
+
+
+print("\n" + "="*30)
+print("Résultats phase 8 : L'ordre des choses")
+print("="*30)
+
+
+# utiliser 'date_posted' (index 8).
+donnees_chronologiques = sorted(
+    donnees_uniques, 
+    key=lambda x: x[8] if x[8] is not None else datetime.min
+)
+
+# Découpe temporelle (80% passé pour apprendre, 20% futur pour tester)
+split_index = int(len(donnees_chronologiques) * 0.8)
+train_time = donnees_chronologiques[:split_index]
+test_time = donnees_chronologiques[split_index:]
+
+# exactrc
+date_coupure = test_time[0][8]
+date_coupure_str = date_coupure.strftime("%d/%m/%Y") if date_coupure else "Inconnue"
+
+# extract des X et y pour les deux sets
+def extract_features(data_subset):
+    X_sub, y_sub = [], []
+    for row in data_subset:
+        comment = str(row[7]).lower()
+        is_hoax = 1 if any(mot in comment for mot in mots_canulars) else 0
+        dur = float(row[5]) if row[5] is not None else 0.0
+        lat = float(row[9]) if row[9] is not None else 0.0
+        lon = float(row[10]) if row[10] is not None else 0.0
+        X_sub.append([dur, lat, lon])
+        y_sub.append(is_hoax)
+    return X_sub, y_sub
+
+X_train_t, y_train_t = extract_features(train_time)
+X_test_t, y_test_t = extract_features(test_time)
+
+# calcul stats
+nb_train = len(train_time)
+nb_test = len(test_time)
+prop_train = (sum(y_train_t) / nb_train) * 100 if nb_train > 0 else 0
+prop_test = (sum(y_test_t) / nb_test) * 100 if nb_test > 0 else 0
+
+# entrainement modele
+modele.fit(X_train_t, y_train_t)
+y_pred_t = modele.predict(X_test_t)
+
+rappel_t = recall_score(y_test_t, y_pred_t, zero_division=0) * 100
+precision_t = precision_score(y_test_t, y_pred_t, zero_division=0) * 100
+
+print(f"La date de coupure : {date_coupure_str}")
+print(f"Relevés pour apprendre (Passé) : {nb_train} | Relevés pour tester (Futur) : {nb_test}")
+print(f"Proportion de canulars : Apprentissage = {prop_train:.2f}% | Test = {prop_test:.2f}%")
+print(f"Scores Phase 4 temporelle -> Rappel : {int(rappel_t)} | Précision : {int(precision_t)}")
