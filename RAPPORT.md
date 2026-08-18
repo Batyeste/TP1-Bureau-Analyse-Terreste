@@ -82,3 +82,21 @@ Le score du stagiaire est propre mais ne prouve rien puisque les canulars repré
 
 Mon travail a été fait avec joie et bonne humeur. Le modèle du stagiaire à un rappel de 0% ce qui ne résout pas le problèmedu Bureau puisqu'il laisse passer les canulars.. Alors que le miens mérite plus car à un taux de rappel supérieur à 0 montrant que ça traque la cible demandée
 Ca à un taux global de bonnes réponse plus faible mais fait le boulot !
+
+# Phase 7 
+#### Les résultats : 
+Voici les quatres nombres dans l'ordre :
+- Événements avec >1 témoin : 1102
+- Maximum de témoins pour un seul événement : 19
+- Relevés à cheval sur les deux côtés (découpe d'hier) : 947
+- Les deux nombres de la nouvelle déocupe avant : 25 et après : 23
+
+Les 19 témoins de l'événement se réprésent de cette manière :
+ - Date: 2004-10-31 20:00:00 | Ville: tinley park | État: il | Durée: 0.0
+ - Date: 2004-10-31 20:00:00 | Ville: tinley park | État: il | Durée: 900.0
+ - Date: 2004-10-31 20:00:00 | Ville: tinley park | État: il | Durée: 0.0
+ - Date: 2004-10-31 20:00:00 | Ville: tinley park | État: il | Durée: 1800.0 
+ -...... et ça 19 fois
+
+#### Ce que je pense : 
+La triche est (théroiquement) à cze jour impossible, sauf s'il y'a anguille sous roche mais ce n'est pas le cas !

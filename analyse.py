@@ -198,3 +198,111 @@ accuracy_modele = accuracy_score(y_test, y_pred) * 100
 print(f"Taux de bonnes réponses du stagiaire : {accuracy_stagiaire:.2f}%")
 print(f"Taux de bonnes réponses de notre vrai modèle : {accuracy_modele:.2f}%")
 print(f"Rappel (canulars attrapés) du stagiaire : 0 (il n'en cherche aucun)")
+
+
+print("\n" + "="*30)
+print("Résultats phase 7 : Plusieurs témoins")
+print("="*30)
+
+from sklearn.model_selection import  GroupShuffleSplit
+
+# doublons exacts
+doublons = 0
+donnees_uniques = []
+lignes_vues = set()
+
+for row in donnees_propres:
+    ligne_str = str(row)
+    if ligne_str in lignes_vues:
+        doublons += 1
+    else:
+        lignes_vues.add(ligne_str)
+        donnees_uniques.append(row)
+
+print(f"Témoignages recopiés à l'identique (doublons) : {doublons}")
+
+# Création des groupes 
+# Règle : Même Date/Heure (datetime) + Même Ville (city) + Même État (state)
+groupes = {}
+X_uniques = []
+y_uniques = []
+group_ids = []
+
+for i, row in enumerate(donnees_uniques):
+    dt = row[0]
+    city = str(row[1]).lower().strip()
+    state = str(row[2]).lower().strip()
+    
+    cle_groupe = (dt, city, state)
+    
+    if cle_groupe not in groupes:
+        groupes[cle_groupe] = len(groupes)
+        
+    group_ids.append(groupes[cle_groupe])
+    
+    comment = str(row[7]).lower()
+    is_hoax = 1 if any(mot in comment for mot in mots_canulars) else 0
+    
+    dur = float(row[5]) if row[5] is not None else 0.0
+    lat = float(row[9]) if row[9] is not None else 0.0
+    lon = float(row[10]) if row[10] is not None else 0.0
+    
+    X_uniques.append([dur, lat, lon])
+    y_uniques.append(is_hoax)
+
+# métriques demandées
+group_counts = np.bincount(group_ids)
+nb_evenements_multiples = np.sum(group_counts > 1)
+max_temoins = np.max(group_counts)
+
+print(f"Événements avec >1 témoin : {nb_evenements_multiples}")
+print(f"Maximum de témoins pour un seul événement : {max_temoins}")
+
+# problème de l'ancienne découpe
+X_train_old, X_test_old, y_train_old, y_test_old, id_train_old, id_test_old = train_test_split(
+    X_uniques, y_uniques, group_ids, test_size=0.2, random_state=42
+)
+
+train_groups_set = set(id_train_old)
+test_groups_set = set(id_test_old)
+groupes_a_cheval = train_groups_set.intersection(test_groups_set)
+
+lignes_a_cheval = sum(group_counts[g] for g in groupes_a_cheval)
+print(f"Relevés à cheval sur les deux côtés (Ancienne découpe) : {lignes_a_cheval}")
+
+# Nouvelle découpe par événement
+gss = GroupShuffleSplit(n_splits=1, test_size=0.2, random_state=42)
+train_idx, test_idx = next(gss.split(X_uniques, y_uniques, groups=group_ids))
+
+X_train_new = [X_uniques[i] for i in train_idx]
+y_train_new = [y_uniques[i] for i in train_idx]
+X_test_new = [X_uniques[i] for i in test_idx]
+y_test_new = [y_uniques[i] for i in test_idx]
+
+# Entraînement / Comparaison (tets du Conseil)
+modele = RandomForestClassifier(class_weight='balanced', max_depth=5, random_state=42)
+
+modele.fit(X_train_old, y_train_old)
+y_pred_old = modele.predict(X_test_old)
+rappel_old = recall_score(y_test_old, y_pred_old, zero_division=0) * 100
+precision_old = precision_score(y_test_old, y_pred_old, zero_division=0) * 100
+
+modele.fit(X_train_new, y_train_new)
+y_pred_new = modele.predict(X_test_new)
+rappel_new = recall_score(y_test_new, y_pred_new, zero_division=0) * 100
+precision_new = precision_score(y_test_new, y_pred_new, zero_division=0) * 100
+
+print(f"\nScores Phase 4 Avant (Découpe naïve)   -> Rappel : {int(rappel_old)} | Précision : {int(precision_old)}")
+print(f"Scores Phase 4 Après (Découpe stricte) -> Rappel : {int(rappel_new)} | Précision : {int(precision_new)}")
+
+id_cible = np.argmax(group_counts)
+test_group_set = set([group_ids[i] for i in test_idx])
+print(f"Tous les {max_temoins} témoins de cet événement ont été placés dans :", "Test" if id_cible in test_group_set else "Apprentissage")
+cpt = 0
+for i, gid in enumerate(group_ids):
+    if gid == id_cible:
+        print(f" - Date: {donnees_uniques[i][0]} | Ville: {donnees_uniques[i][1]} | État: {donnees_uniques[i][2]} | Durée: {donnees_uniques[i][5]}")
+        cpt += 1
+        if cpt >= 4:
+            print("   ... (suite des témoins masquée pour l'affichage)")
+            break
