@@ -121,3 +121,23 @@ le score de détection  dis que
 - Sur 100 relevés que le système signale, ceux qui en sont vraiment : 1
 
 Décidément c'est pas mal
+
+# Phase 9
+#### Les résultats : 
+Les 3 colonnes les plus trouées sont : [('country', 12365), ('state', 7409), ('duration_hours_min', 3017)]
+
+Pour le prouver, j'ai mesuré la proportion de canulars selon si une case est laissée vide ou si elle est remplie, pour les trois colonnes comportant le plus de trous :
+
+| Colonne trouée | Proportion de canulars si la case est VIDE | Proportion de canulars si la case est REMPLIE |
+| :--- | :--- | :--- |
+| **country** | **1.50** % | **1.15** % |
+| **State** | **1.61** % | **1.16** % |
+| **duration_hours_min** | **2.78** % | **1.14** % |
+
+#### Ce que je pense : 
+
+Traitement fait : 
+Pour les catégories textuelles (comme le pays), on remplace la case vide par le mot `"INCONNU"`. Pour les données numériques (comme la durée), on remplace par `0` mais on ajoute une nouvelle colonne binaire au tableau.
+
+En quoi cela ne détruit pas ce qu'on vient de mesurer :
+Remplacer le trou par la mention `"INCONNU"` (ou ajouter une colonne binaire dédiée) permet de conserver le modèle intact tout en lui laissant la possibilité d'apprendre que l'absence même de l'information d'origine est un comportement suspect

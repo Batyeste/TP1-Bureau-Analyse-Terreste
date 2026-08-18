@@ -361,3 +361,57 @@ print(f"La date de coupure : {date_coupure_str}")
 print(f"Relevés pour apprendre (Passé) : {nb_train} | Relevés pour tester (Futur) : {nb_test}")
 print(f"Proportion de canulars : Apprentissage = {prop_train:.2f}% | Test = {prop_test:.2f}%")
 print(f"Scores Phase 4 temporelle -> Rappel : {int(rappel_t)} | Précision : {int(precision_t)}")
+
+
+print("\n" + "="*30)
+print("Résultats phase 9 : Les cases vides")
+print("="*30)
+
+noms_colonnes = ['datetime', 'city', 'state', 'country', 'shape', 'duration_seconds', 'duration_hours_min', 'comments', 'date_posted', 'latitude', 'longitude']
+
+# detrerminer si une case est vide
+def est_vide(val):
+    if val is None:
+        return True
+    if isinstance(val, str) and val.strip() == '':
+        return True
+    return False
+
+# Compter les vides par colonne
+compte_vides = {col: 0 for col in noms_colonnes}
+for row in donnees_uniques:
+    for i, val in enumerate(row):
+        if est_vide(val):
+            compte_vides[noms_colonnes[i]] += 1
+
+# Trouver les 3 colonnes avec le plus de trous
+top3_vides = sorted(compte_vides.items(), key=lambda x: x[1], reverse=True)[:3]
+print(f"Les 3 colonnes les plus trouées sont : {top3_vides}\n")
+
+# proportions pour ces 3 colonnes
+colonnes_a_analyser = [col for col, count in top3_vides]
+
+for col_name in colonnes_a_analyser:
+    col_idx = noms_colonnes.index(col_name)
+    
+    hoax_vide = total_vide = 0
+    hoax_rempli = total_rempli = 0
+
+    #  pour chaque ligne, vérif si colonne vide ou remplie
+    for row in donnees_uniques:
+        comment = str(row[7]).lower()
+        is_hoax = 1 if any(mot in comment for mot in mots_canulars) else 0
+        
+        if est_vide(row[col_idx]):
+            total_vide += 1
+            if is_hoax: hoax_vide += 1
+        else:
+            total_rempli += 1
+            if is_hoax: hoax_rempli += 1
+            
+    prop_vide = (hoax_vide / total_vide * 100) if total_vide > 0 else 0
+    prop_rempli = (hoax_rempli / total_rempli * 100) if total_rempli > 0 else 0
+    
+    print(f"Colonne '{col_name}':")
+    print(f"  - Si VIDE   : {prop_vide:.2f}% de canulars ({hoax_vide}/{total_vide})")
+    print(f"  - Si REMPLI : {prop_rempli:.2f}% de canulars ({hoax_rempli}/{total_rempli})\n")
