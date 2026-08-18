@@ -470,3 +470,88 @@ texte_pred = "CANULAR" if prediction[0] == 1 else "NON CANULAR"
 
 print(f"Relevé reçu brut : {releve_invente[0]}")
 print(f"Prédiction immédiate : {texte_pred}")
+
+print("\n" + "="*30)
+print("Résultats phase 11 : Combien de temps ça a duré")
+print("="*30)
+
+import re
+
+# parseur pour lire le texte du témoin
+def extraire_duree(texte):
+    texte = str(texte).lower()
+    match = re.search(r'([\d\.,]+)', texte)
+    if not match: return None
+    try:
+        val = float(match.group(1).replace(',', '.'))
+    except:
+        return None
+    
+    # conversion en secondes
+    if 'sec' in texte or 's' in texte.split(): return val
+    if 'min' in texte or 'm' in texte.split(): return val * 60
+    if 'hour' in texte or 'hr' in texte or 'h' in texte.split(): return val * 3600
+    if 'day' in texte or 'd' in texte.split(): return val * 86400
+    if 'week' in texte: return val * 86400 * 7
+    if 'month' in texte: return val * 86400 * 30
+    if 'year' in texte: return val * 86400 * 365
+    return None
+
+inutilisables = 0
+contradictions = 0
+plus_un_jour = 0
+valeurs_valides_pour_mediane = []
+exemples_contradiction = []
+toutes_les_durees = [] 
+
+# parcourt des données de la phase 7
+for row in donnees_uniques:
+    dur_sec = row[5]
+    texte_brut = row[6] 
+    
+    dur_extraite = extraire_duree(texte_brut)
+    
+    # détectction des contradictions
+    est_contradiction = False
+    if dur_sec == 0 and dur_extraite is not None and dur_extraite > 0:
+        est_contradiction = True
+        contradictions += 1
+        if len(exemples_contradiction) < 1:
+            exemples_contradiction.append((dur_sec, texte_brut, dur_extraite))
+            
+    # fusion ou non
+    duree_finale = dur_extraite if est_contradiction else dur_sec
+    if duree_finale is None:
+        duree_finale = dur_extraite
+        
+    # traitage des aberrations
+    if duree_finale is None or duree_finale <= 0:
+        inutilisables += 1
+        toutes_les_durees.append((None, texte_brut))
+    else:
+        toutes_les_durees.append((duree_finale, texte_brut))
+        
+        if duree_finale > 86400:
+            plus_un_jour += 1
+            
+        if duree_finale <= 604800:
+            valeurs_valides_pour_mediane.append(duree_finale)
+        else:
+            inutilisables += 1
+
+# finaux
+mediane = np.median(valeurs_valides_pour_mediane) if valeurs_valides_pour_mediane else 0
+top_3 = sorted([d for d in toutes_les_durees if d[0] is not None], key=lambda x: x[0], reverse=True)[:3]
+
+print(f"Relevés dont la durée reste inutilisable : {inutilisables}")
+print(f"Contradictions réparées (0 vs texte) : {contradictions}")
+print(f"Durée médiane corrigée : {mediane} secondes")
+print(f"Relevés annonçant > 1 jour : {plus_un_jour}")
+print("\n--- Les 3 durées les plus longues (Aberrations) ---")
+for i, (val, txt) in enumerate(top_3):
+    print(f"{i+1}. {val} sec -> Texte écrit : '{txt}'")
+    
+if exemples_contradiction:
+    print(f"La machine disait : {exemples_contradiction[0][0]} sec")
+    print(f"Le témoin a écrit : '{exemples_contradiction[0][1]}'")
+    print(f"Nous avons corrigé à : {exemples_contradiction[0][2]} sec")

@@ -152,3 +152,22 @@ et à une prédiction de non canular
 
 #### Ce que je pense :
 La chaîne bouche le trou en utilisant la médiane qu'elle a apprise en interne, signale la case vide, puis déclenche le modèle. Prédiction finale : **NON CANULAR** ! Pas mal ça
+
+# Phase 11
+#### Les résultats : 
+Il y'a un reste inutilisable de 7078 lignes avec 23 contradictions par rapport au texte. 
+La durée médiane corigée est de 180 secondes pour un relevé annonçant supérieur à 1 jour de 204 !
+
+--- Les 3 durées les plus longues (Aberrations) ---
+97836000.0 sec -> Texte écrit : '31 years'
+82800000.0 sec -> Texte écrit : '23000hrs'
+66276000.0 sec -> Texte écrit : '21 years'
+
+--- Preuve de contradiction ---
+La machine disait : 0.0 sec
+Le témoin a écrit : '3months'
+On a corrigé à : 7776000.0 sec
+
+#### Ce que je pense :
+Une observation ininterrompue au dessus d'une ville dépassant 1 semaine est on peut dire une faute de frappe et non un événement OVNI exploitable !
+Au lieu de supprimer les lignes et perdre les coordonnées du témoin, autant passé les valeurs en `NaN`. Comme ça aucune ligne disparé et la médiane n'est plus faussé 👍
