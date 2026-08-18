@@ -141,3 +141,14 @@ Pour les catégories textuelles (comme le pays), on remplace la case vide par le
 
 En quoi cela ne détruit pas ce qu'on vient de mesurer :
 Remplacer le trou par la mention `"INCONNU"` (ou ajouter une colonne binaire dédiée) permet de conserver le modèle intact tout en lui laissant la possibilité d'apprendre que l'absence même de l'information d'origine est un comportement suspect
+
+
+# Phase 10
+#### Les résultats : 
+
+La proportion de canulars dans chacune des parties est de 1.20%
+La démonstration à comme relevé reçu : [nan, 48.8566, 2.3522]
+et à une prédiction de non canular
+
+#### Ce que je pense :
+La chaîne bouche le trou en utilisant la médiane qu'elle a apprise en interne, signale la case vide, puis déclenche le modèle. Prédiction finale : **NON CANULAR** ! Pas mal ça

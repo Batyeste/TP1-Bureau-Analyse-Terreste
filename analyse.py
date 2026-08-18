@@ -415,3 +415,58 @@ for col_name in colonnes_a_analyser:
     print(f"Colonne '{col_name}':")
     print(f"  - Si VIDE   : {prop_vide:.2f}% de canulars ({hoax_vide}/{total_vide})")
     print(f"  - Si REMPLI : {prop_rempli:.2f}% de canulars ({hoax_rempli}/{total_rempli})\n")
+
+print("\n" + "="*30)
+print("Résultats phase 10 : La chaine de traitement")
+print("="*30)
+
+from sklearn.pipeline import Pipeline
+from sklearn.impute import SimpleImputer
+
+# Extraction brute (Sans AUCUN calcul ni remplacement)
+X_raw = []
+y_raw = []
+
+for row in donnees_uniques:
+    comment = str(row[7]).lower()
+    is_hoax = 1 if any(mot in comment for mot in mots_canulars) else 0
+    y_raw.append(is_hoax)
+    
+    dur = float(row[5]) if row[5] is not None else np.nan
+    lat = float(row[9]) if row[9] is not None else np.nan
+    lon = float(row[10]) if row[10] is not None else np.nan
+    
+    X_raw.append([dur, lat, lon])
+
+# découpe malchanceuse
+X_train_p, X_test_p, y_train_p, y_test_p = train_test_split(
+    X_raw, y_raw, test_size=0.2, stratify=y_raw, random_state=42
+)
+
+prop_train_p = (sum(y_train_p) / len(y_train_p)) * 100
+prop_test_p = (sum(y_test_p) / len(y_test_p)) * 100
+
+# chaîne de traitement complète
+pipeline = Pipeline([
+    ('imputer', SimpleImputer(strategy='median', add_indicator=True)),
+    ('classifier', RandomForestClassifier(class_weight='balanced', max_depth=5, random_state=42))
+])
+
+pipeline.fit(X_train_p, y_train_p)
+
+# Éval final
+y_pred_p = pipeline.predict(X_test_p)
+rappel_p = recall_score(y_test_p, y_pred_p, zero_division=0) * 100
+precision_p = precision_score(y_test_p, y_pred_p, zero_division=0) * 100
+
+print(f"Proportions - Apprentissage : {prop_train_p:.2f}% | Test : {prop_test_p:.2f}%")
+print(f"Scores Phase 10 -> Rappel : {int(rappel_p)} | Précision : {int(precision_p)}")
+
+# Un témoin signale un OVNI à Paris, mais "oublie" de préciser la durée (trou = np.nan)
+releve_invente = [[np.nan, 48.8566, 2.3522]] 
+
+prediction = pipeline.predict(releve_invente)
+texte_pred = "CANULAR" if prediction[0] == 1 else "NON CANULAR"
+
+print(f"Relevé reçu brut : {releve_invente[0]}")
+print(f"Prédiction immédiate : {texte_pred}")
